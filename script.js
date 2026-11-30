@@ -368,6 +368,8 @@ async function carregarHistoricoHumor() {
       
       container.appendChild(div);
     });
+    renderizarGraficoHumor(historico);
+    
   } catch (err) { console.error("Erro ao carregar histórico", err); }
 }
 
