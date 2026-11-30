@@ -9,15 +9,15 @@
   <link rel="manifest" href="../site.webmanifest">
   <link rel="stylesheet" href="../style.css">
 </head>
-<body>
+<body data-page="nutricao">
   <header>
     <div class="container">
       <a class="brand-link" href="../index.html">P.U.L.S.E</a>
       <nav aria-label="Navegação Principal">
         <ul>
-          <li><a href="../index.html">Início</a></li>
+          <li><a href="../index.html" data-nav="inicio">Início</a></li>
           <li class="dropdown">
-            <button type="button" class="nav-link">Humor <span class="nav-arrow">▾</span></button>
+            <button type="button" class="nav-link" data-nav="humor">Humor <span class="nav-arrow">▾</span></button>
             <ul class="dropdown-menu">
               <li><a href="../humor.html" class="dropdown-link">Ver tudo</a></li>
               <li><a href="../humor/monitoramento.html" class="dropdown-link">Monitoramento</a></li>
@@ -26,7 +26,7 @@
             </ul>
           </li>
           <li class="dropdown">
-            <button type="button" class="nav-link">Autocuidado <span class="nav-arrow">▾</span></button>
+            <button type="button" class="nav-link" data-nav="autocuidado">Autocuidado <span class="nav-arrow">▾</span></button>
             <ul class="dropdown-menu">
               <li><a href="../autocuidado.html" class="dropdown-link">Ver tudo</a></li>
               <li><a href="../autocuidado/estudos.html" class="dropdown-link">Estudos</a></li>
@@ -35,7 +35,7 @@
             </ul>
           </li>
           <li class="dropdown">
-            <button type="button" class="nav-link">Rotina <span class="nav-arrow">▾</span></button>
+            <button type="button" class="nav-link" data-nav="rotina">Rotina <span class="nav-arrow">▾</span></button>
             <ul class="dropdown-menu">
               <li><a href="../rotina.html" class="dropdown-link">Ver tudo</a></li>
               <li><a href="../rotina/calendario.html" class="dropdown-link">Calendário</a></li>
@@ -43,7 +43,7 @@
             </ul>
           </li>
           <li class="dropdown">
-            <button type="button" class="nav-link">Fórum <span class="nav-arrow">▾</span></button>
+            <button type="button" class="nav-link" data-nav="forum">Fórum <span class="nav-arrow">▾</span></button>
             <ul class="dropdown-menu">
               <li><a href="../forum.html" class="dropdown-link">Ver tudo</a></li>
               <li><a href="../forum/comunidade.html" class="dropdown-link">Comunidade</a></li>
@@ -52,7 +52,7 @@
             </ul>
           </li>
           <li class="dropdown">
-            <button type="button" class="nav-link active">Nutrição <span class="nav-arrow">▾</span></button>
+            <button type="button" class="nav-link active" data-nav="nutricao">Nutrição <span class="nav-arrow">▾</span></button>
             <ul class="dropdown-menu">
               <li><a href="../nutricao.html" class="dropdown-link">Ver tudo</a></li>
               <li><a href="imc.html" class="dropdown-link">Calculadora IMC</a></li>
@@ -65,8 +65,6 @@
         </ul>
       </nav>
     </div>
-    <!-- Resto do header (user menu e theme selector se mantém igual) -->
-    <!-- Resto do header (user menu e theme selector se mantém igual) -->
 
     <div class="user-menu" id="userMenu">
       <button class="user-avatar" id="userAvatar" onclick="toggleUserDropdown()">
@@ -87,6 +85,22 @@
               <div class="dropdown-user-email" id="dropdownUserEmail">email@email.com</div>
             </div>
           </div>
+          
+          <!-- 🚀 GAMIFICAÇÃO -->
+          <div class="gamification-box">
+            <div class="gamification-header">
+              <span id="userLevelIcon">🌱</span> 
+              <span id="userLevelName">Nível 1 - Semente</span>
+              <span id="userStreak">🔥 1 dia</span>
+            </div>
+            <div class="gamification-bar">
+              <div class="gamification-fill" id="userXpBar"></div>
+            </div>
+            <div class="gamification-text">
+              <span id="userXpText">0 / 100 XP</span>
+            </div>
+          </div>
+
           <div class="dropdown-divider"></div>
           <div class="dropdown-stats">
             <div class="dropdown-stat"><span class="stat-icon">😊</span><span class="stat-value" id="dropdownMoodCount">0</span><span class="stat-label">humores</span></div>
@@ -125,7 +139,7 @@
 
   <div class="auth-modal-overlay" id="authModal">
     <div class="auth-modal">
-      <button class="auth-modal-close" onclick="closeAuthModal()">✕</button>
+      <button class="auth-modal-close" aria-label="Fechar modal" onclick="closeAuthModal()">✕</button>
       <div class="auth-tabs">
         <button class="auth-tab active" data-tab="login" onclick="switchModalTab('login')">Entrar</button>
         <button class="auth-tab" data-tab="register" onclick="switchModalTab('register')">Criar Conta</button>
@@ -146,7 +160,7 @@
         <form id="modalRegisterForm" onsubmit="handleModalRegister(event)">
           <div class="form-group"><label for="modalRegName">Nome completo</label><input type="text" id="modalRegName" placeholder="Seu nome" required></div>
           <div class="form-group"><label for="modalRegEmail">E-mail</label><input type="email" id="modalRegEmail" placeholder="seu@email.com" required></div>
-          <div class="form-group"><label for="modalRegPassword">Senha</label><input type="password" id="modalRegPassword" placeholder="Mínimo 6 caracteres" minlength="6" required></div>
+          <div class="form-group"><label for="modalRegPassword">Senha</label><input type="password" id="modalRegPassword" placeholder="Mínimo 8 caracteres" minlength="8" required></div>
           <div class="form-group"><label for="modalRegCourse">Curso (opcional)</label><input type="text" id="modalRegCourse" placeholder="Ex: Psicologia"></div>
           <button type="submit" class="btn" style="width:100%;justify-content:center;background:var(--menta-vibrante);">Criar conta</button>
         </form>
@@ -158,7 +172,7 @@
   <main>
     <div class="container">
       <section class="section">
-        <a href="../nutricao.html" style="display:inline-block;margin-bottom:16px;color:var(--texto-suave);font-size:0.85rem;text-decoration:none;">← Voltar para Nutrição</a>
+        <a href="../nutricao.html" class="back-link">← Voltar para Nutrição</a>
         <h2 class="section-title">🥑 Macronutrientes</h2>
         <p class="section-sub">Distribua proteínas, carboidratos e gorduras de acordo com seu peso e objetivo. Baseado nas recomendações da Sociedade Brasileira de Nutrição.</p>
 
@@ -234,7 +248,6 @@
 
       if (!peso) { showToast('⚠️ Informe seu peso!'); return; }
 
-      // Definição das proporções por objetivo (em % das calorias)
       let protPct, carbPct, gordPct, labelObjetivo, corFundo;
       if (objetivo === 'perder') {
         protPct = 0.40; carbPct = 0.35; gordPct = 0.25;
@@ -247,11 +260,7 @@
         labelObjetivo = 'Manter peso / saúde geral'; corFundo = '#DBEAFE';
       }
 
-      // Estimar calorias diárias a partir do peso (estimativa simples: 30-35 kcal/kg)
-      // Vamos pedir para o usuário preencher, mas como fallback usamos 32 kcal/kg
       const caloriasDia = Math.round(peso * 32);
-
-      // Gramas de cada macro
       const gProt = Math.round((caloriasDia * protPct) / 4);
       const gCarb = Math.round((caloriasDia * carbPct) / 4);
       const gGord = Math.round((caloriasDia * gordPct) / 9);

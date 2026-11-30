@@ -10,15 +10,15 @@
   <link rel="stylesheet" href="../style.css" />
 </head>
 
-<body>
+<body data-page="forum">
   <header>
     <div class="container">
       <a class="brand-link" href="../index.html">P.U.L.S.E</a>
       <nav aria-label="Navegação Principal">
         <ul>
-          <li><a href="../index.html">Início</a></li>
+          <li><a href="../index.html" data-nav="inicio">Início</a></li>
           <li class="dropdown">
-            <button type="button" class="nav-link">Humor <span class="nav-arrow">▾</span></button>
+            <button type="button" class="nav-link" data-nav="humor">Humor <span class="nav-arrow">▾</span></button>
             <ul class="dropdown-menu">
               <li><a href="../humor.html" class="dropdown-link">Ver tudo</a></li>
               <li><a href="../humor/monitoramento.html" class="dropdown-link">Monitoramento</a></li>
@@ -27,7 +27,7 @@
             </ul>
           </li>
           <li class="dropdown">
-            <button type="button" class="nav-link">Autocuidado <span class="nav-arrow">▾</span></button>
+            <button type="button" class="nav-link" data-nav="autocuidado">Autocuidado <span class="nav-arrow">▾</span></button>
             <ul class="dropdown-menu">
               <li><a href="../autocuidado.html" class="dropdown-link">Ver tudo</a></li>
               <li><a href="../autocuidado/estudos.html" class="dropdown-link">Estudos</a></li>
@@ -36,7 +36,7 @@
             </ul>
           </li>
           <li class="dropdown">
-            <button type="button" class="nav-link">Rotina <span class="nav-arrow">▾</span></button>
+            <button type="button" class="nav-link" data-nav="rotina">Rotina <span class="nav-arrow">▾</span></button>
             <ul class="dropdown-menu">
               <li><a href="../rotina.html" class="dropdown-link">Ver tudo</a></li>
               <li><a href="../rotina/calendario.html" class="dropdown-link">Calendário</a></li>
@@ -44,7 +44,7 @@
             </ul>
           </li>
           <li class="dropdown">
-            <button type="button" class="nav-link active">Fórum <span class="nav-arrow">▾</span></button>
+            <button type="button" class="nav-link active" data-nav="forum">Fórum <span class="nav-arrow">▾</span></button>
             <ul class="dropdown-menu">
               <li><a href="../forum.html" class="dropdown-link">Ver tudo</a></li>
               <li><a href="../forum/comunidade.html" class="dropdown-link">Comunidade</a></li>
@@ -53,7 +53,7 @@
             </ul>
           </li>
           <li class="dropdown">
-            <button type="button" class="nav-link">Nutrição <span class="nav-arrow">▾</span></button>
+            <button type="button" class="nav-link" data-nav="nutricao">Nutrição <span class="nav-arrow">▾</span></button>
             <ul class="dropdown-menu">
               <li><a href="../nutricao.html" class="dropdown-link">Ver tudo</a></li>
               <li><a href="../nutricao/imc.html" class="dropdown-link">Calculadora IMC</a></li>
@@ -86,6 +86,22 @@
               <div class="dropdown-user-email" id="dropdownUserEmail">email@email.com</div>
             </div>
           </div>
+          
+          <!-- GAMIFICAÇÃO -->
+          <div class="gamification-box">
+            <div class="gamification-header">
+              <span id="userLevelIcon">🌱</span> 
+              <span id="userLevelName">Nível 1 - Semente</span>
+              <span id="userStreak">🔥 1 dia</span>
+            </div>
+            <div class="gamification-bar">
+              <div class="gamification-fill" id="userXpBar"></div>
+            </div>
+            <div class="gamification-text">
+              <span id="userXpText">0 / 100 XP</span>
+            </div>
+          </div>
+
           <div class="dropdown-divider"></div>
           <div class="dropdown-stats">
             <div class="dropdown-stat"><span class="stat-icon">😊</span><span class="stat-value" id="dropdownMoodCount">0</span><span class="stat-label">humores</span></div>
@@ -124,7 +140,7 @@
 
   <div class="auth-modal-overlay" id="authModal">
     <div class="auth-modal">
-      <button class="auth-modal-close" onclick="closeAuthModal()">✕</button>
+      <button class="auth-modal-close" aria-label="Fechar modal" onclick="closeAuthModal()">✕</button>
       <div class="auth-tabs">
         <button class="auth-tab active" data-tab="login" onclick="switchModalTab('login')">Entrar</button>
         <button class="auth-tab" data-tab="register" onclick="switchModalTab('register')">Criar Conta</button>
@@ -145,7 +161,7 @@
         <form id="modalRegisterForm" onsubmit="handleModalRegister(event)">
           <div class="form-group"><label for="modalRegName">Nome completo</label><input type="text" id="modalRegName" placeholder="Seu nome" required></div>
           <div class="form-group"><label for="modalRegEmail">E-mail</label><input type="email" id="modalRegEmail" placeholder="seu@email.com" required></div>
-          <div class="form-group"><label for="modalRegPassword">Senha</label><input type="password" id="modalRegPassword" placeholder="Mínimo 6 caracteres" minlength="6" required></div>
+          <div class="form-group"><label for="modalRegPassword">Senha</label><input type="password" id="modalRegPassword" placeholder="Mínimo 8 caracteres" minlength="8" required></div>
           <div class="form-group"><label for="modalRegCourse">Curso (opcional)</label><input type="text" id="modalRegCourse" placeholder="Ex: Psicologia"></div>
           <button type="submit" class="btn" style="width:100%;justify-content:center;background:var(--menta-vibrante);">Criar conta</button>
         </form>
@@ -157,7 +173,7 @@
   <main>
     <div class="container">
       <section class="section">
-        <a href="../forum.html" style="display:inline-block;margin-bottom:16px;color:var(--texto-suave);font-size:0.85rem;text-decoration:none;">← Voltar para Fórum</a>
+        <a href="../forum.html" class="back-link">← Voltar para Fórum</a>
 
         <div style="text-align:center;margin-bottom:24px;">
           <h2 class="section-title">💚 heart.ia</h2>
@@ -208,17 +224,17 @@
             <button class="ia-chip" onclick="quickAsk('Dicas de alimentação para estudar')">🥗 Alimentação</button>
           </div>
 
-        <div class="ia-input-wrap">
-  <input 
-    type="text" 
-    id="iaInput" 
-    placeholder="Escreva sua mensagem..." 
-    autocomplete="off" 
-    maxlength="1000"
-    onkeypress="if(event.key === 'Enter') { event.preventDefault(); sendIAMessage(); }"
-  >
-  <button type="button" class="ia-send" aria-label="Enviar" onclick="sendIAMessage()">➤</button>
-</div>
+          <div class="ia-input-wrap">
+            <input 
+              type="text" 
+              id="iaInput" 
+              placeholder="Escreva sua mensagem..." 
+              autocomplete="off" 
+              maxlength="1000"
+              onkeypress="if(event.key === 'Enter') { event.preventDefault(); sendIAMessage(); }"
+            >
+            <button type="button" class="ia-send" aria-label="Enviar" onclick="sendIAMessage()">➤</button>
+          </div>
         </div>
 
         <p class="ia-disclaimer">

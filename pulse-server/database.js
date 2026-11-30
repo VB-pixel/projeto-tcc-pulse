@@ -19,6 +19,9 @@ db.exec(`
     password TEXT NOT NULL,
     course TEXT,
     role TEXT DEFAULT 'aluno', -- 'aluno' ou 'professor'
+    xp INTEGER DEFAULT 0,          -- 🚀 NOVO: Para a Gamificação
+    streak INTEGER DEFAULT 0,      -- 🚀 NOVO: Para a Gamificação
+    last_login TEXT,               -- 🚀 NOVO: Para calcular os dias seguidos
     createdAt TEXT DEFAULT CURRENT_TIMESTAMP
   );
 
@@ -74,6 +77,17 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_water_user ON water(user_id);
   CREATE INDEX IF NOT EXISTS idx_pomodoro_user ON pomodoro(user_id);
 `);
+
+// 🚀 SISTEMA DE MIGRAÇÃO (Para bancos que já existiam)
+// Isso adiciona as colunas novas sem apagar os dados antigos.
+try {
+  db.exec(`ALTER TABLE users ADD COLUMN xp INTEGER DEFAULT 0;`);
+  db.exec(`ALTER TABLE users ADD COLUMN streak INTEGER DEFAULT 0;`);
+  db.exec(`ALTER TABLE users ADD COLUMN last_login TEXT;`);
+  console.log('🔄 Colunas de Gamificação adicionadas ao banco com sucesso!');
+} catch (error) {
+  // Se as colunas já existirem, o SQLite dá erro. A gente ignora e segue em frente.
+}
 
 console.log('🗄️ Banco de dados SQLite conectado com sucesso!');
 
