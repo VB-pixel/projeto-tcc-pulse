@@ -369,6 +369,115 @@ async function carregarHistoricoHumor() {
       container.appendChild(div);
     });
     renderizarGraficoHumor(historico);
+    // ═══════════════════════════════════════════════════════════════════
+// 📊 FASE 1 — GRÁFICO DE EVOLUÇÃO DO HUMOR (Chart.js)
+// ═══════════════════════════════════════════════════════════════════
+let meuGraficoHumor = null; // Variável global para guardar a instância do gráfico
+
+function renderizarGraficoHumor(historico) {
+  const container = document.getElementById('humorChart');
+  if (!container) return;
+
+  // Se não houver dados, mostra mensagem
+  if (!historico || historico.length === 0) {
+    container.innerHTML = '<p style="color:var(--texto-suave);font-size:0.88rem;">Registre pelo menos um dia para ver seu gráfico.</p>';
+    return;
+  }
+
+  // 1. Prepara os dados para o gráfico (do mais antigo para o mais recente)
+  const dadosInvertidos = [...historico].reverse();
+  
+  const labels = dadosInvertidos.map(item => {
+    const d = new Date(item.date);
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; // Formato DD/MM
+  });
+
+  // Converte o texto do humor de volta para os números (5, 4, 3...)
+  const mapaHumor = { 'Ótimo': 5, 'Bem': 4, 'Neutro': 3, 'Mal': 2, 'Muito mal': 1 };
+  const valores = dadosInvertidos.map(item => mapaHumor[item.mood] || 3);
+
+  // 2. Cria o Canvas (se não existir)
+  if (!document.getElementById('humorChartCanvas')) {
+    container.innerHTML = '<canvas id="humorChartCanvas" height="250"></canvas>';
+  }
+
+  // 3. Configuração de Cores baseada no Tema (Dark Mode)
+  const isDark = document.body.getAttribute('data-theme') === 'dark';
+  const corTexto = isDark ? '#CBD5E1' : '#5A6478';
+  const corGrade = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)';
+  const corLinha = isDark ? '#FB7185' : '#FF7F6A'; // Coral adaptado
+  const corFundoGradiente = isDark ? 'rgba(251, 113, 133, 0.2)' : 'rgba(255, 127, 106, 0.2)';
+
+  // Se o gráfico já existir (ex: mudou de tema), destrói antes de criar de novo
+  if (meuGraficoHumor) {
+    meuGraficoHumor.destroy();
+  }
+
+  const ctx = document.getElementById('humorChartCanvas').getContext('2d');
+  
+  // Cria gradiente embaixo da linha
+  let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+  gradient.addColorStop(0, corFundoGradiente);
+  gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+  // 4. Plota o Gráfico
+  meuGraficoHumor = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Nível de Humor',
+        data: valores,
+        borderColor: corLinha,
+        backgroundColor: gradient,
+        borderWidth: 3,
+        pointBackgroundColor: corLinha,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        fill: true,
+        tension: 0.4 // Deixa a linha curvada (suave)
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }, // Esconde a legenda padrão
+        tooltip: {
+          callbacks: {
+            // Mostra o emoji no tooltip ao passar o mouse
+            label: function(context) {
+              const emojis = { 5: '😄 Ótimo', 4: '🙂 Bem', 3: '😐 Neutro', 2: '😔 Mal', 1: '😢 Muito mal' };
+              return `Humor: ${emojis[context.parsed.y]}`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          min: 0,
+          max: 6,
+          ticks: {
+            color: corTexto,
+            stepSize: 1,
+            // Coloca os emojis no Eixo Y
+            callback: function(value) {
+              const emojis = { 1: '😢', 2: '😔', 3: '😐', 4: '🙂', 5: '😄' };
+              return emojis[value] || '';
+            }
+          },
+          grid: { color: corGrade, drawBorder: false }
+        },
+        x: {
+          ticks: { color: corTexto },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+}
     
   } catch (err) { console.error("Erro ao carregar histórico", err); }
 }
