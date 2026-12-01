@@ -80,7 +80,7 @@ function setTheme(theme) {
   applyTheme(theme);
   closeThemeMenu();
   showToast('🎨 Tema alterado', 'success');
-  
+
   if (typeof carregarHistoricoHumor === 'function') {
     carregarHistoricoHumor();
   }
@@ -881,3 +881,139 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 });
+
+// ═══════════════════════════════════════════════════════════════════
+// 💭 MÓDULO: EMOÇÕES NEGATIVAS
+// ═══════════════════════════════════════════════════════════════════
+function initEmocoes() {
+  const grid = document.getElementById('emocoesGrid');
+  if (!grid) return; // Se não estiver na página de emoções, para aqui.
+
+  let emocaoSelecionada = null;
+  const botoes = grid.querySelectorAll('.emocao-btn');
+
+  // 1. Lógica para selecionar a emoção
+  botoes.forEach(btn => {
+    btn.addEventListener('click', () => {
+      botoes.forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      emocaoSelecionada = btn.dataset.emocao;
+      
+      // Mostra a seção de preferências
+      document.getElementById('prefsSection').style.display = 'block';
+      
+      // Rola a tela suavemente para as preferências
+      document.getElementById('prefsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // 2. Lógica para gerar sugestões
+  document.getElementById('gerarSugestoes')?.addEventListener('click', () => {
+    if (!emocaoSelecionada) {
+      return showToast('⚠️ Selecione uma emoção primeiro!', 'warning');
+    }
+
+    // Coleta as preferências marcadas
+    const checkboxes = document.querySelectorAll('#prefsGrid input[type="checkbox"]:checked');
+    const preferencias = Array.from(checkboxes).map(cb => cb.value);
+
+    // Dicionário de sugestões baseadas em evidências
+    const sugestoes = {
+      estresse: [
+        "🧘 Faça 5 minutos de respiração 4-7-8 para acalmar o sistema nervoso.",
+        "🚶 Dê uma caminhada curta de 10 minutos ao ar livre para reduzir o cortisol.",
+        "📝 Divida as tarefas grandes em pequenas etapas para diminuir a sobrecarga."
+      ],
+      ansiedade: [
+        "🌬️ Use a técnica de respiração quadrada (inspire 4s, segure 4s, expire 4s, segure 4s).",
+        "🎵 Ouça uma playlist calma ou sons da natureza.",
+        "🧠 Questione seus pensamentos catastróficos: 'Isso é um fato ou um medo?'"
+      ],
+      tristeza: [
+        "☀️ Tome um pouco de sol e caminhe para aumentar a serotonina.",
+        "💬 Converse com um amigo próximo ou alguém de confiança.",
+        "🎬 Assista a algo que te faça rir (a risada libera endorfina)."
+      ],
+      raiva: [
+        "🏃 Faça um exercício físico intenso para canalizar a energia.",
+        "🧊 Lave o rosto com água fria para ativar o reflexo de imersão e acalmar.",
+        "✍️ Escreva o que está sentindo em um papel (depois jogue fora)."
+      ],
+      desmotivacao: [
+        "🎯 Estabeleça uma micro-meta para hoje (ex: estudar 10 minutos).",
+        "🎁 Se dê uma pequena recompensa após concluir uma tarefa.",
+        "📖 Lembre-se do porquê você começou esse curso/projeto."
+      ],
+      solidao: [
+        "📞 Ligue para um familiar ou amigo (mesmo que seja só para dizer oi).",
+        "🐶 Se tiver um pet, passe um tempo com ele. Se não, assista vídeos de animais.",
+        "🌳 Vá a um espaço público (café, parque) para estar perto de pessoas."
+      ]
+    };
+
+    // Filtra as sugestões e personaliza com base nas preferências
+    const sugestoesBase = sugestoes[emocaoSelecionada] || [];
+    let listaHTML = '';
+
+    sugestoesBase.forEach(sugestao => {
+      // Se o usuário marcou "musica" e a sugestão for sobre música, destaca.
+      let destaque = '';
+      if (preferencias.includes('musica') && sugestao.includes('música')) destaque = ' (Você gosta disso!)';
+      if (preferencias.includes('caminhada') && sugestao.includes('caminhada')) destaque = ' (Você gosta disso!)';
+      if (preferencias.includes('social') && sugestao.includes('conversar')) destaque = ' (Você gosta disso!)';
+      if (preferencias.includes('exercicio') && sugestao.includes('exercício')) destaque = ' (Você gosta disso!)';
+      
+      listaHTML += `<div class="sugestao-item" style="padding:12px 0;border-bottom:1px solid var(--borda);"><span style="font-size:1.2rem;margin-right:8px;">✨</span> <span style="font-size:0.9rem;">${sugestao} <strong style="color:var(--coral);">${destaque}</strong></span></div>`;
+    });
+
+    // Mostra a seção de sugestões
+    const secaoSugestoes = document.getElementById('sugestoesSection');
+    secaoSugestoes.style.display = 'block';
+    document.getElementById('sugestoesLista').innerHTML = listaHTML;
+    
+    // Rola a tela suavemente para as sugestões
+    secaoSugestoes.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Salva no histórico
+    salvarHistoricoEmocoes(emocaoSelecionada);
+  });
+}
+
+// Função auxiliar para salvar o histórico local
+function salvarHistoricoEmocoes(emocao) {
+  const historico = safeParse('pulse_emocoes_history') || [];
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  
+  // Adiciona no início da lista
+  historico.unshift({ emocao, data: hoje });
+  
+  // Mantém apenas os últimos 10 registros
+  if (historico.length > 10) historico.pop();
+  
+  localStorage.setItem('pulse_emocoes_history', JSON.stringify(historico));
+  renderizarHistoricoEmocoes();
+}
+
+function renderizarHistoricoEmocoes() {
+  const container = document.getElementById('emocoesHistorico');
+  if (!container) return;
+
+  const historico = safeParse('pulse_emocoes_history') || [];
+  
+  if (historico.length === 0) {
+    container.innerHTML = '<p style="color:var(--texto-suave);font-size:0.88rem;">Nenhum registro ainda. Escolha uma emoção acima para começar.</p>';
+    return;
+  }
+
+  const mapaEmojis = { estresse: '😫', ansiedade: '😰', tristeza: '😢', raiva: '😠', desmotivacao: '😞', solidao: '😔' };
+
+  container.innerHTML = historico.map(item => `
+    <div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--borda);">
+      <span style="font-size:1.4rem;">${mapaEmojis[item.emocao] || '📝'}</span>
+      <div style="flex:1;">
+        <strong style="font-size:0.9rem; text-transform:capitalize;">${item.emocao}</strong>
+        <div style="font-size:0.78rem; color:var(--texto-suave);">${item.data}</div>
+      </div>
+    </div>
+  `).join('');
+}
