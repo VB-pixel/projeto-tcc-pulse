@@ -80,7 +80,13 @@ function setTheme(theme) {
   applyTheme(theme);
   closeThemeMenu();
   showToast('🎨 Tema alterado', 'success');
+  
+  if (typeof carregarHistoricoHumor === 'function') {
+    carregarHistoricoHumor();
+  }
 }
+
+
 
 function toggleThemeMenu(e) { if (e) e.stopPropagation(); document.getElementById('themeSelector')?.classList.toggle('open'); }
 function closeThemeMenu() { document.getElementById('themeSelector')?.classList.remove('open'); }
