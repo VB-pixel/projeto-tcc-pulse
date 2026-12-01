@@ -375,58 +375,116 @@ async function carregarHistoricoHumor() {
       container.appendChild(div);
     });
     renderizarGraficoHumor(historico);
-    // ═══════════════════════════════════════════════════════════════════
-// 📊 FASE 1 — GRÁFICO DE EVOLUÇÃO DO HUMOR (Chart.js)
+    
 // ═══════════════════════════════════════════════════════════════════
-let meuGraficoHumor = null; // Variável global para guardar a instância do gráfico
+// 📊 FASE 1 — GRÁFICO E ESTATÍSTICAS DO HUMOR (Chart.js)
+// ═══════════════════════════════════════════════════════════════════
+let meuGraficoHumor = null;
+let historicoHumorGlobal = []; // Guarda todos os dados para podermos filtrar
+let periodoAtivo = 7; // Padrão: 7 dias
 
 function renderizarGraficoHumor(historico) {
+  historicoHumorGlobal = historico || []; // Salva os dados globais
+  aplicarFiltroEHumor(periodoAtivo); // Aplica o filtro atual
+}
+
+function filtrarHumor(periodo) {
+  periodoAtivo = periodo;
+  
+  // Atualiza a classe dos botões
+  document.querySelectorAll('.filtro-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.dataset.periodo == String(periodo)) btn.classList.add('active');
+  });
+
+  aplicarFiltroEHumor(periodo);
+}
+
+function aplicarFiltroEHumor(periodo) {
   const container = document.getElementById('humorChart');
+  const statsContainer = document.getElementById('humorStats');
   if (!container) return;
 
-  // Se não houver dados, mostra mensagem
-  if (!historico || historico.length === 0) {
-    container.innerHTML = '<p style="color:var(--texto-suave);font-size:0.88rem;">Registre pelo menos um dia para ver seu gráfico.</p>';
+  // 1. Filtrar os dados com base no período escolhido
+  let dadosFiltrados = [...historicoHumorGlobal];
+  
+  if (periodo !== 'all') {
+    const limiteData = new Date();
+    limiteData.setDate(limiteData.getDate() - Number(periodo));
+    dadosFiltrados = dadosFiltrados.filter(item => new Date(item.date) >= limiteData);
+  }
+
+  // Inverte para o gráfico ficar do mais antigo para o mais novo
+  dadosFiltrados.reverse();
+
+  // 2. Se não houver dados, mostra mensagem
+  if (dadosFiltrados.length === 0) {
+    container.innerHTML = '<p style="color:var(--texto-suave);font-size:0.88rem;text-align:center;padding:40px 0;">Nenhum registro encontrado neste período.</p>';
+    statsContainer.innerHTML = '';
+    if (meuGraficoHumor) meuGraficoHumor.destroy();
     return;
   }
 
-  // 1. Prepara os dados para o gráfico (do mais antigo para o mais recente)
-  const dadosInvertidos = [...historico].reverse();
-  
-  const labels = dadosInvertidos.map(item => {
-    const d = new Date(item.date);
-    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; // Formato DD/MM
-  });
-
-  // Converte o texto do humor de volta para os números (5, 4, 3...)
+  // 3. Calcular Estatísticas
   const mapaHumor = { 'Ótimo': 5, 'Bem': 4, 'Neutro': 3, 'Mal': 2, 'Muito mal': 1 };
-  const valores = dadosInvertidos.map(item => mapaHumor[item.mood] || 3);
-
-  // 2. Cria o Canvas (se não existir)
-  if (!document.getElementById('humorChartCanvas')) {
-    container.innerHTML = '<canvas id="humorChartCanvas" height="250"></canvas>';
+  const valores = dadosFiltrados.map(item => mapaHumor[item.mood] || 3);
+  
+  const soma = valores.reduce((a, b) => a + b, 0);
+  const media = (soma / valores.length).toFixed(1);
+  
+  // Descobrir a tendência (comparando primeira metade com a segunda metade)
+  let tendenciaHTML = '<span style="color:var(--texto-suave);">Estável ➡️</span>';
+  if (valores.length > 1) {
+    const meio = Math.floor(valores.length / 2);
+    const mediaInicio = valores.slice(0, meio).reduce((a, b) => a + b, 0) / meio;
+    const mediaFim = valores.slice(meio).reduce((a, b) => a + b, 0) / (valores.length - meio);
+    
+    if (mediaFim > mediaInicio + 0.2) tendenciaHTML = '<span style="color:#22C55E;">Subindo 📈</span>';
+    else if (mediaFim < mediaInicio - 0.2) tendenciaHTML = '<span style="color:#EF4444;">Descendo 📉</span>';
   }
 
-  // 3. Configuração de Cores baseada no Tema (Dark Mode)
+  // Renderizar Estatísticas
+  statsContainer.innerHTML = `
+    <div class="stat-card" style="padding:16px;">
+      <div style="font-size:1.5rem;">📊</div>
+      <div style="font-family:'Nunito',sans-serif; font-weight:900; font-size:1.4rem; color:var(--texto);">${media}</div>
+      <div style="font-size:0.75rem; color:var(--texto-suave); text-transform:uppercase;">Média de Humor</div>
+    </div>
+    <div class="stat-card" style="padding:16px;">
+      <div style="font-size:1.5rem;">📝</div>
+      <div style="font-family:'Nunito',sans-serif; font-weight:900; font-size:1.4rem; color:var(--texto);">${dadosFiltrados.length}</div>
+      <div style="font-size:0.75rem; color:var(--texto-suave); text-transform:uppercase;">Registros</div>
+    </div>
+    <div class="stat-card" style="padding:16px;">
+      <div style="font-size:1.5rem;">📈</div>
+      <div style="font-family:'Nunito',sans-serif; font-weight:900; font-size:1.1rem; margin-top:4px;">${tendenciaHTML}</div>
+      <div style="font-size:0.75rem; color:var(--texto-suave); text-transform:uppercase; margin-top:8px;">Tendência</div>
+    </div>
+  `;
+
+  // 4. Desenhar o Gráfico
+  const labels = dadosFiltrados.map(item => {
+    const d = new Date(item.date);
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
+
+  if (!document.getElementById('humorChartCanvas')) {
+    container.innerHTML = '<canvas id="humorChartCanvas"></canvas>';
+  }
+
   const isDark = document.body.getAttribute('data-theme') === 'dark';
   const corTexto = isDark ? '#CBD5E1' : '#5A6478';
   const corGrade = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)';
-  const corLinha = isDark ? '#FB7185' : '#FF7F6A'; // Coral adaptado
+  const corLinha = isDark ? '#FB7185' : '#FF7F6A';
   const corFundoGradiente = isDark ? 'rgba(251, 113, 133, 0.2)' : 'rgba(255, 127, 106, 0.2)';
 
-  // Se o gráfico já existir (ex: mudou de tema), destrói antes de criar de novo
-  if (meuGraficoHumor) {
-    meuGraficoHumor.destroy();
-  }
+  if (meuGraficoHumor) meuGraficoHumor.destroy();
 
   const ctx = document.getElementById('humorChartCanvas').getContext('2d');
-  
-  // Cria gradiente embaixo da linha
   let gradient = ctx.createLinearGradient(0, 0, 0, 400);
   gradient.addColorStop(0, corFundoGradiente);
   gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
 
-  // 4. Plota o Gráfico
   meuGraficoHumor = new Chart(ctx, {
     type: 'line',
     data: {
@@ -440,20 +498,19 @@ function renderizarGraficoHumor(historico) {
         pointBackgroundColor: corLinha,
         pointBorderColor: '#fff',
         pointBorderWidth: 2,
-        pointRadius: 5,
-        pointHoverRadius: 7,
+        pointRadius: 4,
+        pointHoverRadius: 6,
         fill: true,
-        tension: 0.4 // Deixa a linha curvada (suave)
+        tension: 0.4
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { display: false }, // Esconde a legenda padrão
+        legend: { display: false },
         tooltip: {
           callbacks: {
-            // Mostra o emoji no tooltip ao passar o mouse
             label: function(context) {
               const emojis = { 5: '😄 Ótimo', 4: '🙂 Bem', 3: '😐 Neutro', 2: '😔 Mal', 1: '😢 Muito mal' };
               return `Humor: ${emojis[context.parsed.y]}`;
@@ -468,16 +525,12 @@ function renderizarGraficoHumor(historico) {
           ticks: {
             color: corTexto,
             stepSize: 1,
-            // Coloca os emojis no Eixo Y
-            callback: function(value) {
-              const emojis = { 1: '😢', 2: '😔', 3: '😐', 4: '🙂', 5: '😄' };
-              return emojis[value] || '';
-            }
+            callback: function(value) { return { 1: '😢', 2: '😔', 3: '😐', 4: '🙂', 5: '😄' }[value] || ''; }
           },
           grid: { color: corGrade, drawBorder: false }
         },
         x: {
-          ticks: { color: corTexto },
+          ticks: { color: corTexto, maxRotation: 45, minRotation: 45 },
           grid: { display: false }
         }
       }
