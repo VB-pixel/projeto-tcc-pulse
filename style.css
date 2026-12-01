@@ -3285,3 +3285,13 @@ body[data-theme="dark"] .user-dropdown {
   color: var(--coral) !important;
   transform: scale(1.05);
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   GRÁFICO DE HUMOR (Chart.js)
+   ═══════════════════════════════════════════════════════════════ */
+   #humorChart {
+    position: relative;
+    height: 250px;
+    width: 100%;
+    margin-top: 20px;
+  }
