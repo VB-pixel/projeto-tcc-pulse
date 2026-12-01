@@ -227,8 +227,24 @@
         </div>
 
         <div class="humor-section" id="grafico">
-          <h3 style="font-family:'Nunito',sans-serif;font-weight:800;margin-bottom:16px;">📊 Resumo dos últimos 7 dias</h3>
-          <div id="humorChart">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <h3 style="font-family:'Nunito',sans-serif;font-weight:800;margin:0;">📊 Resumo do Humor</h3>
+            
+            <!-- FILTROS DE PERÍODO -->
+            <div style="display:flex; gap:6px; background:var(--lavanda-claro); padding:4px; border-radius:999px;">
+              <button class="filtro-btn active" data-periodo="7" onclick="filtrarHumor(7)">7 dias</button>
+              <button class="filtro-btn" data-periodo="30" onclick="filtrarHumor(30)">30 dias</button>
+              <button class="filtro-btn" data-periodo="all" onclick="filtrarHumor('all')">Tudo</button>
+            </div>
+          </div>
+
+          <!-- ESTATÍSTICAS RESUMIDAS -->
+          <div id="humorStats" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:24px;">
+            <!-- Preenchido via JavaScript -->
+          </div>
+
+          <!-- GRÁFICO -->
+          <div id="humorChart" style="height: 250px; position: relative;">
             <p style="color:var(--texto-suave);font-size:0.88rem;">Registre pelo menos um dia para ver seu gráfico.</p>
           </div>
         </div>
