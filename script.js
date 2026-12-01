@@ -855,7 +855,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setTimeout(() => { openAuthModal('login'); showToast('🔒 Faça login para acessar esta área!', 'warning'); window.history.replaceState({}, document.title, window.location.pathname); }, 100);
   }
 
-  initHumor(); initMotivacao(); initRespiracao(); initPomodoro(); initGratidao(); initForum(); initExercicios(); initCalendario();
+  initHumor(); initMotivacao(); initRespiracao(); initPomodoro(); initGratidao(); initForum(); initExercicios(); initCalendario(); initEmocoes();
 
   document.querySelectorAll('.dropdown').forEach(dropdown => {
     const link = dropdown.querySelector('.nav-link'); const menu = dropdown.querySelector('.dropdown-menu');
